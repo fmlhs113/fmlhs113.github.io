@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.fmlhs113.d2defense",
+    "sha256_cert_fingerprints": ["E2:2B:67:3C:B0:21:9F:0B:0A:6F:A7:2F:D0:32:07:F6:4D:A7:55:9C:94:56:C3:18:03:30:B9:E0:40:E9:EA:99"]
+  }
+}]
