@@ -132,8 +132,8 @@
     .cut{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 40% 50%,rgba(60,0,0,.55),rgba(0,0,0,.88) 70%);cursor:pointer;animation:cutin .35s ease-out}.cut.out{opacity:0;transition:opacity .35s}.cut canvas{width:220px;height:220px}.cut div{display:flex;flex-direction:column;gap:4px}.cut small{font-family:'Noto Serif KR',serif;letter-spacing:6px;color:#e8a080;font-size:15px}.cut b{font-family:'Noto Serif KR',serif;font-size:42px;color:#ffd080;text-shadow:0 0 20px #c03000,0 2px 4px #000}@keyframes cutin{from{opacity:0}to{opacity:1}}@media(max-width:600px){.cut{flex-direction:column;gap:4px}.cut canvas{width:140px;height:140px}.cut b{font-size:28px}}
   `; document.head.appendChild(st); }
   const hubLbl = id => { const m = (save.opts && save.opts.hubLbl) || 0, [p, n] = HUBN[id]; return m === 1 ? `<b>${n}</b><small>${p}</small>` : m === 2 ? `<b>${n}</b>` : `<b>${p}</b><small>${n}</small>`; };
-  const MOB = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), DPR = () => Math.min(MOB ? 1.5 : 2, window.devicePixelRatio || 1);
-  const hqOn = () => save.opts.hq === undefined ? !MOB : save.opts.hq !== false;
+  const MOB = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), DPR = () => Math.min(2, window.devicePixelRatio || 1);
+  const hqOn = () => save.opts.hq !== false;
   const goTab = t => { tab = t; document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === t)); renderTab(); window.scrollTo(0, 0); };
   // 장소 알림 점: 할 수 있는 일이 있을 때
   const hubDots = () => { const o = {}, own = Object.keys(save.heroes);
@@ -718,7 +718,8 @@
     requestAnimationFrame(skIcons);
   }
   $('#skills').addEventListener('click', e => { const b = e.target.closest('[data-tw]'); if (!b || !B) return; const t = B.towers.find(x => x.id === +b.dataset.tw); if (t && !E.cast(B, t)) toast(t.skCd > 0 ? `쿨타임 ${Math.ceil(t.skCd)}초` : '대상 없음'); });
-  const spdOk = v => v === 1 || !!(save.speeds || {})[v];
+  const TEST_SPEED = true;   // 테스트용: 배속 전부 해금 (배포 전 false로)
+  const spdOk = v => TEST_SPEED || v === 1 || !!(save.speeds || {})[v];
   document.querySelectorAll('[data-spd]').forEach(b => b.addEventListener('click', () => { if (!spdOk(+b.dataset.spd)) { toast(b.dataset.spd + 'x는 전투 탭에서 세계석 파편으로 구매'); return; } speed = +b.dataset.spd; save.opts.speed = speed; updAuto(); }));
   $('#bAuto').addEventListener('click', () => { save.opts.autoSkill = !save.opts.autoSkill; if (B) B.autoSkill = save.opts.autoSkill; updAuto(); persist(); });
   $('#bQuit').addEventListener('click', () => { if (B && B.phase === 'run') { B.phase = 'lost'; B.events.push({ t: 'end', win: false, quit: true }); } });
@@ -879,10 +880,13 @@
   const stageFx = (cls, html, ms) => { const st = $('#stage'); if (!st) return; const o = document.createElement('div'); o.className = cls; o.innerHTML = html; st.appendChild(o); setTimeout(() => o.remove(), ms); };
   // 마을 장면 애니메이션 (전투 탭이 보일 때만)
   // 휴대폰 뒤로가기: 앱이 꺼지지 않게 한 단계씩 되돌림 (모달 → 마을)
-  try { history.replaceState({ d2: 0 }, ''); history.pushState({ d2: 1 }, ''); window.addEventListener('popstate', () => { try { history.pushState({ d2: 1 }, ''); } catch (e) {}
+  // 크롬은 사용자 터치 없이 만든 기록을 뒤로가기에서 건너뜀 → 터치할 때마다 보호막을 다시 깔아 둠
+  let backGuard = false; const armBack = () => { if (backGuard) return; try { history.pushState({ d2: Date.now() }, ''); backGuard = true; } catch (e) {} };
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, armBack, true));
+  try { window.addEventListener('popstate', () => { backGuard = false;
     if (document.body.classList.contains('inbattle')) { toast('전투 중 · 나가려면 후퇴 버튼'); return; }
     const m = $('#modal'); if (m && m.classList.contains('on')) { hideModal(); return; }
-    if (tab !== 'town') { goTab('town'); return; } toast('게임은 계속 실행 중'); }); } catch (e) {}
+    if (tab !== 'town') { goTab('town'); return; } toast('종료하려면 한 번 더 뒤로가기'); }); } catch (e) {}
   let townT = 0; const townLoop = now => { const c = document.getElementById('hubCv'); if (c && c.offsetParent && !(B && B.phase === 'run')) { const hub = document.getElementById('hub'), hh = Math.max(240, window.innerHeight - (document.querySelector('.top') || { offsetHeight: 64 }).offsetHeight - 4); if (hub && Math.abs(hub.offsetHeight - hh) > 2) hub.style.height = hh + 'px'; const w = c.clientWidth, h = c.clientHeight, dpr = DPR(); if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const L0 = R.HUB[h > w ? 'port' : 'land'], uu = Math.min(w, h) * 0.17; for (const id in L0) { const b = document.getElementById('hs_' + id); if (b) { b.style.left = (L0[id][0] * w) + 'px'; b.style.top = Math.min(h - 58, L0[id][1] * h + uu * 0.42) + 'px'; } } }
       if (MOB && now - (townLoop.t || 0) < 32) { requestAnimationFrame(townLoop); return; } townLoop.t = now; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); R.drawHub(x, w, h, D.actOf(Math.min(save.wave, D.MAX_WAVE)).theme, now / 1000);
       if (now - (townT || 0) > 6500) { townT = now; const ids = ['shop', 'hero', 'cube', 'castle', 'reb'], id = ids[Math.floor(Math.random() * ids.length)], N = NPC[id], sb = document.getElementById('hubSay'), L0 = R.HUB[h > w ? 'port' : 'land']; if (sb && N) { sb.textContent = N.lines[Math.floor(Math.random() * N.lines.length)]; sb.style.left = (L0[id][0] * 100) + '%'; sb.style.top = Math.max(6, L0[id][1] * h - Math.min(w, h) * 0.12) + 'px'; sb.classList.remove('on'); void sb.offsetWidth; sb.classList.add('on'); } } } requestAnimationFrame(townLoop); };
