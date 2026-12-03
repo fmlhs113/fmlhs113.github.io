@@ -845,7 +845,7 @@
   };
   /* ---------- 마을 허브 (모바일 첫 화면): 위에서 내려다본 야영지, 건물을 누르면 메뉴 ---------- */
   R.HUB = {
-    port: { battle: [0.5, 0.17], dun: [0.84, 0.29], rank: [0.15, 0.27], shop: [0.18, 0.45], hero: [0.5, 0.42], cube: [0.82, 0.5], stash: [0.2, 0.64], castle: [0.82, 0.69], reb: [0.18, 0.84], relic: [0.5, 0.83], chron: [0.82, 0.86], help: [0.5, 0.96] },
+    port: { battle: [0.5, 0.15], dun: [0.84, 0.24], rank: [0.15, 0.22], shop: [0.18, 0.39], hero: [0.5, 0.35], cube: [0.82, 0.43], stash: [0.18, 0.57], castle: [0.82, 0.6], reb: [0.18, 0.74], relic: [0.5, 0.72], chron: [0.82, 0.76], help: [0.5, 0.87] },
     land: { battle: [0.5, 0.2], dun: [0.86, 0.22], rank: [0.09, 0.2], shop: [0.24, 0.4], hero: [0.39, 0.33], cube: [0.76, 0.42], stash: [0.08, 0.62], castle: [0.92, 0.6], reb: [0.27, 0.7], relic: [0.5, 0.72], chron: [0.73, 0.7], help: [0.92, 0.8] }
   };
   R.drawHub = (ctx, W, H, theme, time) => {
@@ -854,7 +854,7 @@
     ctx.fillStyle = shade(P0[2], -0.3); ctx.beginPath(); ctx.moveTo(0, skyH + 2); for (let x = 0; x <= W; x += W / 10) ctx.lineTo(x, skyH - H * 0.04 * (0.5 + Math.abs(Math.sin(x * 0.02 + 2)))); ctx.lineTo(W, skyH + 2); ctx.fill();
     g = ctx.createLinearGradient(0, skyH, 0, H); g.addColorStop(0, shade(P0[3], -0.15)); g.addColorStop(1, shade(P0[3], -0.55)); ctx.fillStyle = g; ctx.fillRect(0, skyH, W, H - skyH);
     // 흙길 + 잔디 얼룩 + 울타리
-    ctx.strokeStyle = hexA(shade(P0[3], 0.25), 0.45); ctx.lineWidth = u * 0.32; ctx.lineCap = 'round'; ctx.beginPath(); const C = (k) => [L0[k][0] * W, L0[k][1] * H]; const cf = [W * 0.5, H * (port ? 0.6 : 0.52)];
+    ctx.strokeStyle = hexA(shade(P0[3], 0.25), 0.45); ctx.lineWidth = u * 0.32; ctx.lineCap = 'round'; ctx.beginPath(); const C = (k) => [L0[k][0] * W, L0[k][1] * H]; const cf = [W * 0.5, H * (port ? 0.53 : 0.52)];
     for (const k of ['battle', 'stash', 'castle', 'reb', 'chron', 'shop', 'cube', 'dun']) { ctx.moveTo(cf[0], cf[1]); ctx.lineTo(...C(k)); } ctx.stroke();
     for (let i = 0; i < 60; i++) { const x = (i * 137.5) % W, y = skyH + ((i * 71.3) % (H - skyH)); ctx.fillStyle = hexA(shade(P0[2], 0.1), 0.25); ctx.beginPath(); ctx.ellipse(x, y, u * 0.18, u * 0.06, 0, 0, TAU); ctx.fill(); }
     ctx.strokeStyle = '#3a2814'; ctx.lineWidth = Math.max(2, u * 0.04); ctx.beginPath(); ctx.moveTo(W * 0.02, skyH + H * 0.03); ctx.lineTo(W * 0.98, skyH + H * 0.03); ctx.stroke(); for (let x = W * 0.02; x < W; x += u * 0.35) { ctx.fillStyle = '#4a3418'; ctx.fillRect(x - 2, skyH + H * 0.01, 4, H * 0.035); }

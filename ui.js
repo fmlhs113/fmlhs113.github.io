@@ -105,7 +105,9 @@
       #battle .skills{grid-column:1;grid-row:3;padding:3px 4px!important;gap:3px!important}
       body.inbattle .toast{bottom:10px}
     }
-    .skills{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));overflow:hidden!important}.skills .skb .note{font-size:8.5px;opacity:.85}.skb .skic{width:21px;height:21px;display:block;flex:none;pointer-events:none}.skb{border-left:3px solid var(--cc,#6a5636)!important}.skb .skn{color:#f0e0c0;font-weight:600}.skills{gap:3px!important;padding:3px 4px!important}.skills .skb{width:100%;max-width:92px;justify-self:center;min-width:0;min-height:38px;padding:1px 2px;font-size:9.5px;line-height:1.1;gap:0!important}.skills .skb b{font-size:10.5px}.skills .skb b,.skills .skb span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .skills{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));overflow:hidden!important}.skills .skb .note{font-size:8.5px;opacity:.85}.skb .skic{width:21px;height:21px;display:block;flex:none;pointer-events:none}.skb{border-left:3px solid var(--cc,#6a5636)!important}.skb .skn{color:#f0e0c0;font-weight:600}.skb .skh{display:none;color:var(--cc);font-weight:700}
+    #battle.fitv .stage{flex:none!important}#battle.fitv .skills{flex:1;min-height:0;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important;grid-auto-rows:minmax(52px,92px);align-content:center;gap:6px!important;padding:8px!important}
+    #battle.fitv .skills .skb{max-width:none;min-height:52px;height:100%;font-size:11px;padding:3px 4px}#battle.fitv .skb .skic{width:40px;height:40px}#battle.fitv .skb .skh{display:block;font-size:11px}#battle.fitv .skills .skb .note{font-size:10px}.skills{gap:3px!important;padding:3px 4px!important}.skills .skb{width:100%;max-width:92px;justify-self:center;min-width:0;min-height:38px;padding:1px 2px;font-size:9.5px;line-height:1.1;gap:0!important}.skills .skb b{font-size:10.5px}.skills .skb b,.skills .skb span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .rothint{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.8);border:1px solid #6a5636;color:#ffe2a0;font-size:12px;padding:5px 12px;border-radius:14px;pointer-events:none;animation:say 4s ease forwards}
     @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
     .top h1{display:none!important}.top #saveSt{display:none!important}.top{flex-wrap:nowrap!important;gap:6px!important;overflow:hidden}.top .pill{padding:3px 8px;font-size:12px}@media(max-width:420px){.top .pill{padding:2px 6px;font-size:11px}}.top .hideact{display:none!important}
@@ -130,6 +132,8 @@
     .cut{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 40% 50%,rgba(60,0,0,.55),rgba(0,0,0,.88) 70%);cursor:pointer;animation:cutin .35s ease-out}.cut.out{opacity:0;transition:opacity .35s}.cut canvas{width:220px;height:220px}.cut div{display:flex;flex-direction:column;gap:4px}.cut small{font-family:'Noto Serif KR',serif;letter-spacing:6px;color:#e8a080;font-size:15px}.cut b{font-family:'Noto Serif KR',serif;font-size:42px;color:#ffd080;text-shadow:0 0 20px #c03000,0 2px 4px #000}@keyframes cutin{from{opacity:0}to{opacity:1}}@media(max-width:600px){.cut{flex-direction:column;gap:4px}.cut canvas{width:140px;height:140px}.cut b{font-size:28px}}
   `; document.head.appendChild(st); }
   const hubLbl = id => { const m = (save.opts && save.opts.hubLbl) || 0, [p, n] = HUBN[id]; return m === 1 ? `<b>${n}</b><small>${p}</small>` : m === 2 ? `<b>${n}</b>` : `<b>${p}</b><small>${n}</small>`; };
+  const MOB = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), DPR = () => Math.min(MOB ? 1.5 : 2, window.devicePixelRatio || 1);
+  const hqOn = () => save.opts.hq === undefined ? !MOB : save.opts.hq !== false;
   const goTab = t => { tab = t; document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === t)); renderTab(); window.scrollTo(0, 0); };
   // 장소 알림 점: 할 수 있는 일이 있을 때
   const hubDots = () => { const o = {}, own = Object.keys(save.heroes);
@@ -693,7 +697,7 @@
     const sh = $('#bShrine'); if (B.shrine) { sh.style.display = ''; sh.textContent = B.shrine.name + ': ' + B.shrine.desc; } else sh.style.display = 'none';
     bossSeen = {}; $('#bossBar').style.display = 'none'; document.body.classList.add('inbattle');
 
-    { const DGn = curDun ? (D.UBER[curDun] || D.DUNGEONS.find(x => x.id === curDun) || {}).name : null, A = D.actOf(Math.min(curWave || 1, D.MAX_WAVE)); stageFx('waveband', curChal ? `<small>${D.CHAL[curChal.k].n}</small><b>웨이브 ${curWave}</b>` : DGn ? `<small>던전</small><b>${esc(DGn)}</b>` : `<small>액트 ${A.n} · ${A.name}</small><b>웨이브 ${curWave}</b>${D.NAMED_WAVES[curWave] ? `<i>${D.SUPER[D.NAMED_WAVES[curWave]].name}</i>` : ''}`, 1900); } $('#bSkip').style.display = !curDun && !curChal && curWave < (save.best || 0) ? '' : 'none'; $('#bNum').classList.toggle('on', save.opts.nums !== false); $('#bHq').classList.toggle('on', save.opts.hq !== false);
+    { const DGn = curDun ? (D.UBER[curDun] || D.DUNGEONS.find(x => x.id === curDun) || {}).name : null, A = D.actOf(Math.min(curWave || 1, D.MAX_WAVE)); stageFx('waveband', curChal ? `<small>${D.CHAL[curChal.k].n}</small><b>웨이브 ${curWave}</b>` : DGn ? `<small>던전</small><b>${esc(DGn)}</b>` : `<small>액트 ${A.n} · ${A.name}</small><b>웨이브 ${curWave}</b>${D.NAMED_WAVES[curWave] ? `<i>${D.SUPER[D.NAMED_WAVES[curWave]].name}</i>` : ''}`, 1900); } $('#bSkip').style.display = !curDun && !curChal && curWave < (save.best || 0) ? '' : 'none'; $('#bNum').classList.toggle('on', save.opts.nums !== false); $('#bHq').classList.toggle('on', hqOn());
     buildSkills(); resize(); updAuto();
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
@@ -710,8 +714,8 @@
     bar.style.display = ''; bar.querySelector('b').textContent = bm.name; const p = Math.max(0, bm.hp / bm.maxhp); bar.querySelector('i').style.width = (p * 100) + '%'; bar.querySelector('span').textContent = (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%'; bar.classList.toggle('sup', !bm.boss); };
   function buildSkills() {
     { const sk = $('#skills'), n = B.towers.length; sk.style.setProperty('--sc', n > 6 ? 2 : 1); sk.style.setProperty('--sw', n > 6 ? '58px' : '66px'); }
-    $('#skills').innerHTML = B.towers.map(t => `<button class="skb" data-tw="${t.id}" title="${t.isMerc ? esc(t.H.name) : t.H.name} · ${t.H.sk.name}" style="--cc:${t.isMerc ? D.MERC.color : D.CLASSES[t.H.cls].color}"><canvas class="skic"></canvas><span class="skn">${t.H.sk.name}</span><span class="note" data-cdt="${t.id}"></span><span class="cdv" data-cdv="${t.id}"></span></button>`).join('');
-    requestAnimationFrame(() => { const cs = document.querySelectorAll('#skills .skic'); B && B.towers.forEach((t, i) => cs[i] && R.heroIcon(cs[i], t)); });
+    $('#skills').innerHTML = B.towers.map(t => `<button class="skb" data-tw="${t.id}" title="${t.isMerc ? esc(t.H.name) : t.H.name} · ${t.H.sk.name}" style="--cc:${t.isMerc ? D.MERC.color : D.CLASSES[t.H.cls].color}"><canvas class="skic"></canvas><span class="skh">${t.isMerc ? esc(t.H.name) : t.H.name}</span><span class="skn">${t.H.sk.name}</span><span class="note" data-cdt="${t.id}"></span><span class="cdv" data-cdv="${t.id}"></span></button>`).join('');
+    requestAnimationFrame(skIcons);
   }
   $('#skills').addEventListener('click', e => { const b = e.target.closest('[data-tw]'); if (!b || !B) return; const t = B.towers.find(x => x.id === +b.dataset.tw); if (t && !E.cast(B, t)) toast(t.skCd > 0 ? `쿨타임 ${Math.ceil(t.skCd)}초` : '대상 없음'); });
   const spdOk = v => v === 1 || !!(save.speeds || {})[v];
@@ -719,28 +723,32 @@
   $('#bAuto').addEventListener('click', () => { save.opts.autoSkill = !save.opts.autoSkill; if (B) B.autoSkill = save.opts.autoSkill; updAuto(); persist(); });
   $('#bQuit').addEventListener('click', () => { if (B && B.phase === 'run') { B.phase = 'lost'; B.events.push({ t: 'end', win: false, quit: true }); } });
   const updAuto = () => { if (!spdOk(speed)) speed = 1; $('#bAuto').classList.toggle('on', save.opts.autoSkill); document.querySelectorAll('[data-spd]').forEach(b => { b.classList.toggle('on', +b.dataset.spd === speed); b.textContent = (spdOk(+b.dataset.spd) ? '' : '🔒') + b.dataset.spd + 'x'; }); };
+  const skIcons = () => { const cs = document.querySelectorAll('#skills .skic'); B && B.towers.forEach((t, i) => cs[i] && R.heroIcon(cs[i], t)); };
   function resize() {
     if (!B) return;
-    const box = $('#stage'), w = box.clientWidth, h = box.clientHeight;
+    const box = $('#stage'), bt = $('#battle'); bt.classList.remove('fitv'); box.style.height = '';
+    const w = box.clientWidth, h = box.clientHeight;
     // 세로 화면: 전장을 확대하고 좌우로 밀어서 봄 (성채 쪽이 기본)
-    const portrait = h > (w / D.W) * D.H * 1.15, zoom = portrait && save.opts.zoom !== false;
+    const portrait = h > (w / D.W) * D.H * 1.15, zoom = portrait && save.opts.zoom === true;
     ts = zoom ? Math.max(12, Math.min(h / D.H, w * 2.6 / D.W)) : Math.max(12, Math.min(w / D.W, h / D.H));
+    if (!zoom && h - ts * D.H > 70) { bt.classList.add('fitv'); box.style.height = Math.ceil(ts * D.H) + 'px'; }   // 남는 세로 공간은 스킬·영웅 패널로
+    requestAnimationFrame(skIcons);
     box.classList.toggle('zoom', zoom); $('#bZoom').style.display = portrait ? '' : 'none'; $('#bZoom').textContent = zoom ? '전체 보기' : '확대';
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = DPR();
     cv.width = Math.round(ts * D.W * dpr); cv.height = Math.round(ts * D.H * dpr);
     cv.style.width = ts * D.W + 'px'; cv.style.height = ts * D.H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bg = R.makeSideBg(ts, cv.width, cv.height, dpr, save.castle.lvl, { f2: true, f3: E.floorOk(save, 'f3'), f4: E.floorOk(save, 'f4') }, D.dunTheme(curDun, curWave));
   }
   new ResizeObserver(() => resize()).observe($('#stage'));
-  $('#bHq').addEventListener('click', () => { save.opts.hq = save.opts.hq === false; persist(); $('#bHq').classList.toggle('on', save.opts.hq !== false); });
+  $('#bHq').addEventListener('click', () => { save.opts.hq = !hqOn(); persist(); $('#bHq').classList.toggle('on', hqOn()); });
   $('#bNum').addEventListener('click', () => { save.opts.nums = save.opts.nums === false; persist(); $('#bNum').classList.toggle('on', save.opts.nums !== false); });
   $('#bSkip').addEventListener('click', () => { if (!B || B.phase !== 'run' || curDun) return; const t0 = performance.now(); let n = 0; while (B.phase === 'run' && n < 24000 && performance.now() - t0 < 2500) { E.step(B, 0.05); if (save.opts.autoSkill) for (const t of B.towers) if (E.skillReady(B, t)) E.cast(B, t); n++; } B.nums.length = 0; B.fx.length = 0; if (B.phase === 'run') toast('너무 길어서 일부만 건너뜀'); });
   // 확대 모드 자동 추적: 3초간 손대지 않으면 앞선 몬스터 쪽으로
   let lastTouch = 0; ['pointerdown', 'touchstart', 'wheel'].forEach(ev => $('#cvwrap').addEventListener(ev, () => (lastTouch = Date.now()), { passive: true }));
-  const follow = () => { const wr = $('#cvwrap'); if (!B || !$('#stage').classList.contains('zoom') || Date.now() - lastTouch < 3000) return; const al = B.mons.filter(m => m.alive && m.x < 20); const V = wr.clientWidth / ts;
+  const follow = () => { const wr = $('#cvwrap'); if (true || !B || !$('#stage').classList.contains('zoom') || Date.now() - lastTouch < 3000) return; const al = B.mons.filter(m => m.alive && m.x < 20); const V = wr.clientWidth / ts;
     let tgt = 0; if (al.length) { const minX = Math.min(...al.map(m => m.x)); if (minX > V - 1.5) tgt = (minX - V * 0.45) * ts; } tgt = Math.max(0, Math.min(wr.scrollWidth - wr.clientWidth, tgt)); if (Math.abs(wr.scrollLeft - tgt) > ts * 0.8) wr.scrollTo({ left: tgt, behavior: 'smooth' }); };
-  $('#bZoom').addEventListener('click', () => { save.opts.zoom = save.opts.zoom === false; persist(); resize(); });
+  $('#bZoom').addEventListener('click', () => { save.opts.zoom = save.opts.zoom !== true; persist(); resize(); });
   $('#offR').addEventListener('click', () => { const wr = $('#cvwrap'); wr.scrollTo({ left: wr.scrollWidth, behavior: 'smooth' }); });
   // 확대 모드: 화면 밖(오른쪽) 몬스터 수 표시
   const updOff = () => { const st = $('#stage'), o = $('#offR'); if (!B || !st.classList.contains('zoom')) { o.style.display = 'none'; return; } const wr = $('#cvwrap'), atEnd = wr.scrollLeft + wr.clientWidth >= wr.scrollWidth - 4, vis = atEnd ? 99 : (wr.scrollLeft + wr.clientWidth) / ts, n = B.mons.filter(m => m.alive && m.x > vis).length; o.style.display = n ? '' : 'none'; if (n) o.textContent = '▶ ' + n; };
@@ -751,6 +759,7 @@
   const LBL = { rune: ri => [`${D.RUNES[ri]} 룬`, '#ff9a3a'], gem: (g, q) => [`${D.GEM_Q[q]} ${D.GEM_KO[g]}`, D.GEM_COL[g]], item: (b, s, g, ev) => ev && ev.uniq ? [D.UNIQUES[ev.uniq].name, D.UNIQ_COL] : ev && ev.set ? [D.SETS[ev.set].pieces[b][0], D.SET_COL] : D.BASES[b].acc ? [`${D.GRADES[g || 0]} ${D.BASES[b].name}`, D.GRADE_COL[g || 0]] : [`${D.BASES[b].name}${s ? ` [${s}소켓]` : ''}`, s ? '#b0b0b0' : '#e8e0d0'], hammer: () => ['소켓 망치', '#d8b45a'] };
   function loop(now) {
     if (!B) return;
+    if (MOB && now - last < 30) { raf = requestAnimationFrame(loop); return; }   // 모바일 30fps
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const sdt = performance.now() < cutUntil ? 0 : dt * speed; time += sdt; if ((B._offT = (B._offT || 0) + dt) > 0.3) { B._offT = 0; updOff(); follow(); }
     let rem = sdt; while (rem > 0 && B.phase === 'run') { const st = Math.min(rem, 1 / 30); E.step(B, st); rem -= st; }
@@ -764,7 +773,7 @@
       if (ev.t === 'kill') SND.kill(); if (ev.t === 'drop' && (ev.kind === 'rune' || ev.kind === 'hammer')) SND.rune(); if (ev.t === 'drop' && ev.kind === 'relic') SND.relic();
     }
     B.events.length = 0;
-    R.hq = save.opts.hq !== false; R.frame(ctx, B, ts, {}, sdt, time, bg); if (B.nums.length) SND.hit(); R.drawNums(ctx, B, ts, sdt, save.opts.nums !== false); bossUi();
+    R.hq = hqOn(); R.frame(ctx, B, ts, {}, sdt, time, bg); if (B.nums.length) SND.hit(); R.drawNums(ctx, B, ts, sdt, save.opts.nums !== false); bossUi();
     R.torches(ctx, ts, time);
     // 성채 피격
     if (B.castle.hit > 0) { ctx.fillStyle = `rgba(200,20,20,${B.castle.hit})`; ctx.fillRect(0, 0, 3.95 * ts, 10.6 * ts); }
@@ -869,9 +878,14 @@
     let best = null, bd = 1e9; for (const id in L0) { const dx = x - L0[id][0] * w, dy = y - (L0[id][1] * h - uu * 0.15), d2 = Math.hypot(dx, dy * 0.9); if (d2 < bd) { bd = d2; best = id; } } if (best && bd < uu * 0.85) { const b = document.getElementById('hs_' + best); if (b) { b.classList.add('tap'); setTimeout(() => goTab(best), 120); } else goTab(best); } });
   const stageFx = (cls, html, ms) => { const st = $('#stage'); if (!st) return; const o = document.createElement('div'); o.className = cls; o.innerHTML = html; st.appendChild(o); setTimeout(() => o.remove(), ms); };
   // 마을 장면 애니메이션 (전투 탭이 보일 때만)
-  let townT = 0; const townLoop = now => { const c = document.getElementById('hubCv'); if (c && c.offsetParent && !(B && B.phase === 'run')) { const hub = document.getElementById('hub'), hh = Math.max(240, window.innerHeight - (document.querySelector('.top') || { offsetHeight: 64 }).offsetHeight - 4); if (hub && Math.abs(hub.offsetHeight - hh) > 2) hub.style.height = hh + 'px'; const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const L0 = R.HUB[h > w ? 'port' : 'land'], uu = Math.min(w, h) * 0.17; for (const id in L0) { const b = document.getElementById('hs_' + id); if (b) { b.style.left = (L0[id][0] * w) + 'px'; b.style.top = Math.min(h - 58, L0[id][1] * h + uu * 0.42) + 'px'; } } }
-      const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); R.drawHub(x, w, h, D.actOf(Math.min(save.wave, D.MAX_WAVE)).theme, now / 1000);
-      if (now - (townT || 0) > 6500) { townT = now; const ids = ['shop', 'hero', 'cube', 'castle', 'reb'], id = ids[Math.floor(Math.random() * ids.length)], N = NPC[id], sb = document.getElementById('hubSay'), L0 = R.HUB[h > w ? 'port' : 'land']; if (sb && N) { sb.textContent = N.lines[Math.floor(Math.random() * N.lines.length)]; sb.style.left = (L0[id][0] * 100) + '%'; sb.style.top = (L0[id][1] * 100) + '%'; sb.classList.remove('on'); void sb.offsetWidth; sb.classList.add('on'); } } } requestAnimationFrame(townLoop); };
+  // 휴대폰 뒤로가기: 앱이 꺼지지 않게 한 단계씩 되돌림 (모달 → 마을)
+  try { history.replaceState({ d2: 0 }, ''); history.pushState({ d2: 1 }, ''); window.addEventListener('popstate', () => { try { history.pushState({ d2: 1 }, ''); } catch (e) {}
+    if (document.body.classList.contains('inbattle')) { toast('전투 중 · 나가려면 후퇴 버튼'); return; }
+    const m = $('#modal'); if (m && m.classList.contains('on')) { hideModal(); return; }
+    if (tab !== 'town') { goTab('town'); return; } toast('게임은 계속 실행 중'); }); } catch (e) {}
+  let townT = 0; const townLoop = now => { const c = document.getElementById('hubCv'); if (c && c.offsetParent && !(B && B.phase === 'run')) { const hub = document.getElementById('hub'), hh = Math.max(240, window.innerHeight - (document.querySelector('.top') || { offsetHeight: 64 }).offsetHeight - 4); if (hub && Math.abs(hub.offsetHeight - hh) > 2) hub.style.height = hh + 'px'; const w = c.clientWidth, h = c.clientHeight, dpr = DPR(); if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const L0 = R.HUB[h > w ? 'port' : 'land'], uu = Math.min(w, h) * 0.17; for (const id in L0) { const b = document.getElementById('hs_' + id); if (b) { b.style.left = (L0[id][0] * w) + 'px'; b.style.top = Math.min(h - 58, L0[id][1] * h + uu * 0.42) + 'px'; } } }
+      if (MOB && now - (townLoop.t || 0) < 32) { requestAnimationFrame(townLoop); return; } townLoop.t = now; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); R.drawHub(x, w, h, D.actOf(Math.min(save.wave, D.MAX_WAVE)).theme, now / 1000);
+      if (now - (townT || 0) > 6500) { townT = now; const ids = ['shop', 'hero', 'cube', 'castle', 'reb'], id = ids[Math.floor(Math.random() * ids.length)], N = NPC[id], sb = document.getElementById('hubSay'), L0 = R.HUB[h > w ? 'port' : 'land']; if (sb && N) { sb.textContent = N.lines[Math.floor(Math.random() * N.lines.length)]; sb.style.left = (L0[id][0] * 100) + '%'; sb.style.top = Math.max(6, L0[id][1] * h - Math.min(w, h) * 0.12) + 'px'; sb.classList.remove('on'); void sb.offsetWidth; sb.classList.add('on'); } } } requestAnimationFrame(townLoop); };
   requestAnimationFrame(townLoop);
   offline(); seasonNotice();
   // 머리 버튼: 효과음·배경음·백업
